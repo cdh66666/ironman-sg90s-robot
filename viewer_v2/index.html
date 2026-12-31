@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>钢铁侠 10-DOF SG90S 机器人 · Mark 85 PBR 3D 审图台 (V2)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(circle at 50% 35%, #1c2432 0%, #0b0e14 80%); color: #eef2f7; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; overflow: hidden; height: 100vh; }
+  #canvas-wrap { width: 100vw; height: 100vh; position: relative; }
+  .hud-top { position: absolute; top: 16px; left: 16px; background: rgba(12,16,24,0.78); backdrop-filter: blur(12px); border: 1px solid rgba(92,225,255,0.28); border-radius: 12px; padding: 14px 18px; max-width: 380px; pointer-events: auto; }
+  .hud-top h1 { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .hud-top .sub { font-size: 12px; color: #7dd3fc; margin-top: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .stat { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 6px 8px; text-align: center; }
+  .stat .v { font-size: 14px; font-weight: 700; color: #fbbf24; }
+  .stat .k { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+  .hud-ctrl { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; background: rgba(12,16,24,0.82); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 14px; max-width: 95vw; justify-content: center; }
+  button { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 7px 13px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  button:hover { background: rgba(92,225,255,0.22); border-color: #38bdf8; }
+  button.active { background: linear-gradient(135deg, #b91c1c, #dc2626); border-color: #fbbf24; color: #fff; font-weight: 600; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #7dd3fc; background: rgba(11,14,20,0.85); z-index: 20; transition: opacity 0.4s; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">正在加载 Mark 85 PBR 金属机甲模型 (23 个分色零件)...</div>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <h1>钢铁侠 10-DOF SG90S · Mark 85 V2</h1>
+  <div class="sub">多层放样精修装甲 · 金属红/丝绸金 PBR 实时审图</div>
+  <div class="stats">
+    <div class="stat"><div class="v">220 mm</div><div class="k">整机身高</div></div>
+    <div class="stat"><div class="v">375.2 g</div><div class="k">估重 (&lt;380g)</div></div>
+    <div class="stat"><div class="v">21 件</div><div class="k">分色可打印</div></div>
+  </div>
+</div>
+
+<div class="hud-ctrl">
+  <button id="btn-front" class="active">正面定妆</button>
+  <button id="btn-rear">背部电子仓</button>
+  <button id="btn-side">侧面轮廓</button>
+  <button id="btn-cover">一键开/合磁吸后盖</button>
+  <button id="btn-mask">一键掀开电动面罩</button>
+  <button id="btn-explode">爆炸拆解视图</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 1, 2000);
+camera.position.set(165, 165, 290);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+renderer.shadowMap.enabled = true;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 112, 0);
+
+// Studio 3-point + Cyan Reactor Lighting
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.1));
+const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.4);
+keyLight.position.set(180, 260, 220);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+rimLight.position.set(-200, 180, -180);
+scene.add(rimLight);
+
+const fillLight = new THREE.DirectionalLight(0xfde68a, 0.9);
+fillLight.position.set(-140, 80, 180);
+scene.add(fillLight);
+
+const reactorLight = new THREE.PointLight(0x38bdf8, 4.0, 90);
+reactorLight.position.set(0, 152, 32);
+scene.add(reactorLight);
+
+// Subtle studio turntable floor
+const floor = new THREE.Mesh(
+  new THREE.CylinderGeometry(95, 100, 4, 64),
+  new THREE.MeshStandardMaterial({ color: 0x151a24, metalness: 0.6, roughness: 0.35 })
+);
+floor.position.y = -2;
+scene.add(floor);
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(82, 85, 64),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+);
+ring.rotation.x = -Math.PI / 2;
+ring.position.y = 0.2;
+scene.add(ring);
+
+// PBR Materials
+const MATS = {
+  red: new THREE.MeshPhysicalMaterial({ color: 0xa8131a, metalness: 0.72, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.15 }),
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xdba93a, metalness: 0.88, roughness: 0.20, clearcoat: 0.6 }),
+  gunmetal: new THREE.MeshStandardMaterial({ color: 0x3a414d, metalness: 0.78, roughness: 0.35 }),
+  glow: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
+  pcb: new THREE.MeshStandardMaterial({ color: 0x156b3e, metalness: 0.3, roughness: 0.5 }),
+  batt: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 }),
+};
+
+// CAD is Z-up, Y-front; rotate root by -90 deg around X -> Y-up, Z-front!
+const root = new THREE.Group();
+root.rotation.x = -Math.PI / 2;
+scene.add(root);
+
+const manifest = [
+  ['01_foot_L.stl', 'red', [-15, 0, -10]],
+  ['02_foot_R.stl', 'red', [15, 0, -10]],
+  ['03_shin_L.stl', 'red', [-18, 12, 0]],
+  ['04_shin_R.stl', 'red', [18, 12, 0]],
+  ['05_torso_red.stl', 'red', [0, 0, 0]],
+  ['06_rear_mag_cover.stl', 'red', [0, -35, 0]],
+  ['07_arm_red_L.stl', 'red', [-32, 0, 0]],
+  ['08_arm_red_R.stl', 'red', [32, 0, 0]],
+  ['09_helmet_red.stl', 'red', [0, 0, 28]],
+  ['10_thigh_gold_L.stl', 'gold', [-18, 12, 6]],
+  ['11_thigh_gold_R.stl', 'gold', [18, 12, 6]],
+  ['12_abs_gold.stl', 'gold', [0, 22, 0]],
+  ['13_bicep_gold_L.stl', 'gold', [-28, 0, 4]],
+  ['14_bicep_gold_R.stl', 'gold', [28, 0, 4]],
+  ['15_faceplate_gold.stl', 'gold', [0, 28, 28]],
+  ['16_leg_core_L.stl', 'gunmetal', [-12, 0, 0]],
+  ['17_leg_core_R.stl', 'gunmetal', [12, 0, 0]],
+  ['18_reactor_glow.stl', 'glow', [0, 18, 0]],
+  ['19_eyes_glow.stl', 'glow', [0, 24, 28]],
+  ['20_repulsor_L.stl', 'glow', [-32, 0, -8]],
+  ['21_repulsor_R.stl', 'glow', [32, 0, -8]],
+  ['_pcb.stl', 'pcb', [0, -18, 0]],
+  ['_batt.stl', 'batt', [0, -18, -6]],
+];
+
+const loader = new STLLoader();
+const loaded = {};
+let count = 0;
+
+// Faceplate pivot group at forehead (0, 20, 212) in CAD coords
+const maskPivot = new THREE.Group();
+maskPivot.position.set(0, 20, 212);
+root.add(maskPivot);
+
+manifest.forEach(([file, matKey, exp]) => {
+  loader.load(`models/${file}`, (geo) => {
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, MATS[matKey]);
+    mesh.userData.exp = new THREE.Vector3(...exp);
+    if (file === '15_faceplate_gold.stl') {
+      geo.translate(0, -20, -212);
+      maskPivot.add(mesh);
+    } else {
+      root.add(mesh);
+    }
+    loaded[file] = mesh;
+    count++;
+    if (count === manifest.length) {
+      const el = document.getElementById('loading');
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
+    }
+  });
+});
+
+let coverOpen = false, maskOpen = false, exploded = false;
+let coverT = 0, maskT = 0, expT = 0;
+let camGoal = null;
+
+function setCam(x, y, z) { camGoal = new THREE.Vector3(x, y, z); }
+document.getElementById('btn-front').onclick = () => { coverOpen = false; setCam(165, 165, 290); };
+document.getElementById('btn-rear').onclick = () => { coverOpen = true; setCam(-140, 165, -280); };
+document.getElementById('btn-side').onclick = () => { setCam(320, 130, 30); };
+document.getElementById('btn-cover').onclick = (e) => { coverOpen = !coverOpen; e.target.classList.toggle('active', coverOpen); };
+document.getElementById('btn-mask').onclick = (e) => { maskOpen = !maskOpen; e.target.classList.toggle('active', maskOpen); };
+document.getElementById('btn-explode').onclick = (e) => { exploded = !exploded; e.target.classList.toggle('active', exploded); };
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  coverT += ((coverOpen ? 1 : 0) - coverT) * 0.1;
+  maskT += ((maskOpen ? 1 : 0) - maskT) * 0.1;
+  expT += ((exploded ? 1 : 0) - expT) * 0.08;
+
+  if (loaded['06_rear_mag_cover.stl']) {
+    loaded['06_rear_mag_cover.stl'].position.set(0, -45 * coverT, 0);
+  }
+  maskPivot.rotation.x = 1.05 * maskT; // +60 deg upward lift!
+
+  Object.entries(loaded).forEach(([file, m]) => {
+    if (file === '06_rear_mag_cover.stl' || file === '15_faceplate_gold.stl') return;
+    m.position.copy(m.userData.exp).multiplyScalar(expT);
+  });
+
+  if (camGoal) {
+    camera.position.lerp(camGoal, 0.08);
+    if (camera.position.distanceTo(camGoal) < 1.5) camGoal = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
