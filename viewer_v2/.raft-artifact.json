@@ -1,0 +1,31 @@
+{
+  "artifact": "pt_567db394-15e1-4df6-8a19-163cb5c45397",
+  "title": "钢铁侠 Mark 85 V2 · PBR 金属交互 3D 审图台",
+  "version": 4,
+  "files": {
+    "index.html": "f39722ccfbf2296caee4964b12e1f7e1b0ff2fd9a0ef941736ae369fca850a46",
+    "models/01_foot_L.stl": "4559439b7f208698e55e189f1476a3589e188c712f0168021f06958a5ca1f983",
+    "models/02_foot_R.stl": "7388f3136acfd762ce4c18f951f99df6b20d44680b75ba7b28e125e0f6a84900",
+    "models/03_shin_L.stl": "5f772f12996814db7d0139bc746a817d0179650c8d8cb10c59d4467561afe9d5",
+    "models/04_shin_R.stl": "1c00c473d7ab1afae8404270957f805da2930e3bd28b01720fd091f1fa6bc02c",
+    "models/05_torso_red.stl": "e8a563eef9c955ee46c2c4ee0db6400204cb40130920ea90d43f506dc802f0f2",
+    "models/06_rear_mag_cover.stl": "c2a7f543f674e83ee41ed7c468ff0b1eaffa864523a836779b5272d4fd96512f",
+    "models/07_arm_red_L.stl": "18ed229a6bd0a912fa8b25108138de1fa3e563b68a3d5a966f11e139430df4de",
+    "models/08_arm_red_R.stl": "ee27cc1abce73713a8791c628d78b02c10ed4a4d6843ff3927463ce4513a5b17",
+    "models/09_helmet_red.stl": "3f44547c4538b615cf75b56aeb4a568434ec4477f7d7deb34ee2d862602da1eb",
+    "models/10_thigh_gold_L.stl": "ce0f01ed3739043560549ff986225e058f76d35b63d9bc0f90bdca59a7fda0f4",
+    "models/11_thigh_gold_R.stl": "e37de68981940b60b876fa7f483d362a3ea7236c2ca3481795b84c7fd0d07013",
+    "models/12_abs_gold.stl": "0b3f36e18f155fb4a93bcb3815ad5f510cacf45b1f51e0ad2bd73cc75192cbc7",
+    "models/13_bicep_gold_L.stl": "af8ef0b1e1c714e54304d94b4ecee56dbd0606efbfdfee4be79ae048b6b63987",
+    "models/14_bicep_gold_R.stl": "fe64e292537c751e266f103cf9301bff08fa51e246d0512d31c9f7a304b58b61",
+    "models/15_faceplate_gold.stl": "f8898e39833a6d6085680d5e713a446aa86eb00230f1a484680e9c4180a7bbd3",
+    "models/16_leg_core_L.stl": "d4784a220078fba65833084b27d208a7286016bd7e374f44efb7c0b5399e06ef",
+    "models/17_leg_core_R.stl": "625a98cca2a49a31dad5a1dfedbf908b9ced13f90a570663d5545bef07a020cd",
+    "models/18_reactor_glow.stl": "21743f396de7738f68aad959a0eaebb0573053fb5663fb8919f3f67719f12af0",
+    "models/19_eyes_glow.stl": "90e014152bcf80aeb0bea097aa561ebf51cfc25da7f9846229e0865f01af4d8d",
+    "models/20_repulsor_L.stl": "a221967c166dc0aec505bf55be3a7e6a6478a1fc0596afda81ff0a6cf21f35b5",
+    "models/21_repulsor_R.stl": "c6c409aeec83c77f7dbe7a1435c8d6cdbc3ddfb949f75a3fe327424023c22fa3",
+    "models/_batt.stl": "be9492543d5eddecdbbd86b46aa196e8af23dd3463707ba14185a460d73bcc07",
+    "models/_pcb.stl": "c227356a41866b618dfe5929fbc021e2020579ae63737d91c4c87829860644bf"
+  }
+}

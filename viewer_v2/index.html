@@ -51,6 +51,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const wrap = document.getElementById('canvas-wrap');
 const scene = new THREE.Scene();
@@ -62,8 +66,19 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 wrap.appendChild(renderer.domElement);
+
+// Studio reflection environment makes the metallic red and gold surfaces read clearly.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.62, 0.55, 0.72);
+composer.addPass(bloom);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -73,6 +88,12 @@ controls.target.set(0, 112, 0);
 scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
 const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.5);
 keyLight.position.set(180, 260, 220);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = -180;
+keyLight.shadow.camera.right = 180;
+keyLight.shadow.camera.top = 260;
+keyLight.shadow.camera.bottom = -20;
 scene.add(keyLight);
 const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6);
 rimLight.position.set(-200, 180, -180);
@@ -85,11 +106,26 @@ const reactorLight = new THREE.PointLight(0x38bdf8, 4.0, 110);
 reactorLight.position.set(0, 152, 34);
 scene.add(reactorLight);
 
+function makeMicroRoughnessMap() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d'); const img = ctx.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 112 + Math.floor(Math.random() * 70);
+    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(5, 5);
+  return tex;
+}
+const microRoughness = makeMicroRoughnessMap();
+
 const floor = new THREE.Mesh(
   new THREE.CylinderGeometry(105, 110, 4, 64),
   new THREE.MeshStandardMaterial({ color: 0x151a24, metalness: 0.6, roughness: 0.35 })
 );
 floor.position.y = -2;
+floor.receiveShadow = true;
 scene.add(floor);
 const ring = new THREE.Mesh(
   new THREE.RingGeometry(88, 91, 64),
@@ -100,9 +136,9 @@ ring.position.y = 0.2;
 scene.add(ring);
 
 const MATS = {
-  red: new THREE.MeshPhysicalMaterial({ color: 0xa8131a, metalness: 0.72, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.15 }),
-  gold: new THREE.MeshPhysicalMaterial({ color: 0xdba93a, metalness: 0.88, roughness: 0.20, clearcoat: 0.6 }),
-  gunmetal: new THREE.MeshStandardMaterial({ color: 0x3a414d, metalness: 0.78, roughness: 0.35 }),
+  red: new THREE.MeshPhysicalMaterial({ color: 0xa8131a, metalness: 0.86, roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.10, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.025 }),
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xdba93a, metalness: 0.92, roughness: 0.16, clearcoat: 0.8, clearcoatRoughness: 0.10, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.018 }),
+  gunmetal: new THREE.MeshPhysicalMaterial({ color: 0x3a414d, metalness: 0.84, roughness: 0.29, clearcoat: 0.45, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.03 }),
   reactor: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
   eyes: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
   repL: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 0.5, roughness: 0.1 }),
@@ -175,6 +211,8 @@ parts.forEach(([file, matKey, parent, off]) => {
     const m = new THREE.Mesh(geo, MATS[matKey]);
     parent.add(m);
     if (file === '06_rear_mag_cover.stl') rearCoverMesh = m;
+    m.castShadow = true;
+    m.receiveShadow = true;
     loadedCount++;
     if (loadedCount === parts.length) {
       const el = document.getElementById('loading');
@@ -212,6 +250,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
 });
 
 const clock = new THREE.Clock();
@@ -295,7 +334,7 @@ function animate() {
     if (camera.position.distanceTo(camGoal) < 1.5) camGoal = null;
   }
   controls.update();
-  renderer.render(scene, camera);
+  composer.render();
 }
 animate();
 </script>
