@@ -3,23 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>钢铁侠 10-DOF SG90S 机器人 · Mark 85 PBR 3D 审图台 (V2)</title>
+<title>钢铁侠 10-DOF SG90S · Three.js 实时运动演示台</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: radial-gradient(circle at 50% 35%, #1c2432 0%, #0b0e14 80%); color: #eef2f7; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; overflow: hidden; height: 100vh; }
   #canvas-wrap { width: 100vw; height: 100vh; position: relative; }
-  .hud-top { position: absolute; top: 16px; left: 16px; background: rgba(12,16,24,0.78); backdrop-filter: blur(12px); border: 1px solid rgba(92,225,255,0.28); border-radius: 12px; padding: 14px 18px; max-width: 380px; pointer-events: auto; }
-  .hud-top h1 { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
-  .hud-top .sub { font-size: 12px; color: #7dd3fc; margin-top: 4px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .stat { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 6px 8px; text-align: center; }
-  .stat .v { font-size: 14px; font-weight: 700; color: #fbbf24; }
-  .stat .k { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-  .hud-ctrl { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; background: rgba(12,16,24,0.82); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 14px; max-width: 95vw; justify-content: center; }
+  .hud-top { position: absolute; top: 14px; left: 14px; background: rgba(12,16,24,0.82); backdrop-filter: blur(12px); border: 1px solid rgba(92,225,255,0.32); border-radius: 12px; padding: 12px 16px; max-width: 340px; }
+  .hud-top h1 { font-size: 15px; font-weight: 700; color: #fff; }
+  .hud-top .sub { font-size: 12px; color: #7dd3fc; margin-top: 3px; }
+  .mode-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.18); border: 1px solid #38bdf8; color: #e0f2fe; font-size: 12px; font-weight: 600; }
+  .hud-ctrl { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; background: rgba(12,16,24,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 10px 14px; max-width: 96vw; justify-content: center; }
   button { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 7px 13px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
   button:hover { background: rgba(92,225,255,0.22); border-color: #38bdf8; }
   button.active { background: linear-gradient(135deg, #b91c1c, #dc2626); border-color: #fbbf24; color: #fff; font-weight: 600; }
-  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #7dd3fc; background: rgba(11,14,20,0.85); z-index: 20; transition: opacity 0.4s; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #7dd3fc; background: rgba(11,14,20,0.88); z-index: 20; transition: opacity 0.4s; }
 </style>
 <script type="importmap">
 {
@@ -31,26 +28,23 @@
 </script>
 </head>
 <body>
-<div id="loading">正在加载 Mark 85 PBR 金属机甲模型 (23 个分色零件)...</div>
+<div id="loading">正在加载 10-DOF 可动钢铁侠 Three.js 演示台...</div>
 <div id="canvas-wrap"></div>
 
 <div class="hud-top">
-  <h1>钢铁侠 10-DOF SG90S · Mark 85 V2</h1>
-  <div class="sub">多层放样精修装甲 · 金属红/丝绸金 PBR 实时审图</div>
-  <div class="stats">
-    <div class="stat"><div class="v">220 mm</div><div class="k">整机身高</div></div>
-    <div class="stat"><div class="v">375.2 g</div><div class="k">估重 (&lt;380g)</div></div>
-    <div class="stat"><div class="v">21 件</div><div class="k">分色可打印</div></div>
-  </div>
+  <h1>钢铁侠 10-DOF SG90S · 实时运动演示</h1>
+  <div class="sub">左键旋转 · 滚轮缩放 · 10 路关节实时联动</div>
+  <div class="mode-badge" id="mode-label">当前动作：招牌掌心炮瞄准</div>
 </div>
 
 <div class="hud-ctrl">
-  <button id="btn-front" class="active">正面定妆</button>
-  <button id="btn-rear">背部电子仓</button>
-  <button id="btn-side">侧面轮廓</button>
-  <button id="btn-cover">一键开/合磁吸后盖</button>
-  <button id="btn-mask">一键掀开电动面罩</button>
-  <button id="btn-explode">爆炸拆解视图</button>
+  <button id="m-repulsor" class="active">招牌掌心炮</button>
+  <button id="m-walk">4DOF 双足行走</button>
+  <button id="m-dual">双掌齐发+掀面罩</button>
+  <button id="m-idle">待机呼吸</button>
+  <button id="btn-cover">开/合背部磁吸仓</button>
+  <button id="btn-rear">切背部视角</button>
+  <button id="btn-front">切正面视角</button>
 </div>
 
 <script type="module">
@@ -62,14 +56,13 @@ const wrap = document.getElementById('canvas-wrap');
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 1, 2000);
-camera.position.set(165, 165, 290);
+camera.position.set(165, 165, 295);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
-renderer.shadowMap.enabled = true;
 wrap.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -77,103 +70,113 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.target.set(0, 112, 0);
 
-// Studio 3-point + Cyan Reactor Lighting
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.1));
-const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.4);
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
+const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.5);
 keyLight.position.set(180, 260, 220);
 scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6);
 rimLight.position.set(-200, 180, -180);
 scene.add(rimLight);
-
 const fillLight = new THREE.DirectionalLight(0xfde68a, 0.9);
 fillLight.position.set(-140, 80, 180);
 scene.add(fillLight);
 
-const reactorLight = new THREE.PointLight(0x38bdf8, 4.0, 90);
-reactorLight.position.set(0, 152, 32);
+const reactorLight = new THREE.PointLight(0x38bdf8, 4.0, 110);
+reactorLight.position.set(0, 152, 34);
 scene.add(reactorLight);
 
-// Subtle studio turntable floor
 const floor = new THREE.Mesh(
-  new THREE.CylinderGeometry(95, 100, 4, 64),
+  new THREE.CylinderGeometry(105, 110, 4, 64),
   new THREE.MeshStandardMaterial({ color: 0x151a24, metalness: 0.6, roughness: 0.35 })
 );
 floor.position.y = -2;
 scene.add(floor);
 const ring = new THREE.Mesh(
-  new THREE.RingGeometry(82, 85, 64),
+  new THREE.RingGeometry(88, 91, 64),
   new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
 );
 ring.rotation.x = -Math.PI / 2;
 ring.position.y = 0.2;
 scene.add(ring);
 
-// PBR Materials
 const MATS = {
   red: new THREE.MeshPhysicalMaterial({ color: 0xa8131a, metalness: 0.72, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.15 }),
   gold: new THREE.MeshPhysicalMaterial({ color: 0xdba93a, metalness: 0.88, roughness: 0.20, clearcoat: 0.6 }),
   gunmetal: new THREE.MeshStandardMaterial({ color: 0x3a414d, metalness: 0.78, roughness: 0.35 }),
-  glow: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
+  reactor: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
+  eyes: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
+  repL: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 0.5, roughness: 0.1 }),
+  repR: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.5, roughness: 0.1 }),
   pcb: new THREE.MeshStandardMaterial({ color: 0x156b3e, metalness: 0.3, roughness: 0.5 }),
   batt: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 }),
 };
 
-// CAD is Z-up, Y-front; rotate root by -90 deg around X -> Y-up, Z-front!
+// Hierarchical 10-DOF Rig (CAD coords: X=right, Y=front, Z=up; root rotated -90° X)
 const root = new THREE.Group();
 root.rotation.x = -Math.PI / 2;
 scene.add(root);
 
-const manifest = [
-  ['01_foot_L.stl', 'red', [-15, 0, -10]],
-  ['02_foot_R.stl', 'red', [15, 0, -10]],
-  ['03_shin_L.stl', 'red', [-18, 12, 0]],
-  ['04_shin_R.stl', 'red', [18, 12, 0]],
-  ['05_torso_red.stl', 'red', [0, 0, 0]],
-  ['06_rear_mag_cover.stl', 'red', [0, -35, 0]],
-  ['07_arm_red_L.stl', 'red', [-32, 0, 0]],
-  ['08_arm_red_R.stl', 'red', [32, 0, 0]],
-  ['09_helmet_red.stl', 'red', [0, 0, 28]],
-  ['10_thigh_gold_L.stl', 'gold', [-18, 12, 6]],
-  ['11_thigh_gold_R.stl', 'gold', [18, 12, 6]],
-  ['12_abs_gold.stl', 'gold', [0, 22, 0]],
-  ['13_bicep_gold_L.stl', 'gold', [-28, 0, 4]],
-  ['14_bicep_gold_R.stl', 'gold', [28, 0, 4]],
-  ['15_faceplate_gold.stl', 'gold', [0, 28, 28]],
-  ['16_leg_core_L.stl', 'gunmetal', [-12, 0, 0]],
-  ['17_leg_core_R.stl', 'gunmetal', [12, 0, 0]],
-  ['18_reactor_glow.stl', 'glow', [0, 18, 0]],
-  ['19_eyes_glow.stl', 'glow', [0, 24, 28]],
-  ['20_repulsor_L.stl', 'glow', [-32, 0, -8]],
-  ['21_repulsor_R.stl', 'glow', [32, 0, -8]],
-  ['_pcb.stl', 'pcb', [0, -18, 0]],
-  ['_batt.stl', 'batt', [0, -18, -6]],
-];
+const bodyGroup = new THREE.Group();
+root.add(bodyGroup);
+
+// Joint Pivots in CAD coordinates
+const hipLPivot = new THREE.Group(); hipLPivot.position.set(-22, 0, 96); bodyGroup.add(hipLPivot);
+const hipRPivot = new THREE.Group(); hipRPivot.position.set(22, 0, 96); bodyGroup.add(hipRPivot);
+
+const ankleLPivot = new THREE.Group(); ankleLPivot.position.set(0, 0, -74); hipLPivot.add(ankleLPivot);
+const ankleRPivot = new THREE.Group(); ankleRPivot.position.set(0, 0, -74); hipRPivot.add(ankleRPivot);
+
+const shLPivot = new THREE.Group(); shLPivot.position.set(-48, 0, 164); bodyGroup.add(shLPivot);
+const shRPivot = new THREE.Group(); shRPivot.position.set(48, 0, 164); bodyGroup.add(shRPivot);
+
+const neckPivot = new THREE.Group(); neckPivot.position.set(0, 0, 178); bodyGroup.add(neckPivot);
+const maskPivot = new THREE.Group(); maskPivot.position.set(0, 20, 34); neckPivot.add(maskPivot);
 
 const loader = new STLLoader();
-const loaded = {};
-let count = 0;
+let rearCoverMesh = null;
+let loadedCount = 0;
 
-// Faceplate pivot group at forehead (0, 20, 212) in CAD coords
-const maskPivot = new THREE.Group();
-maskPivot.position.set(0, 20, 212);
-root.add(maskPivot);
+// [file, matKey, parentGroup, offsetToLocal]
+const parts = [
+  ['05_torso_red.stl', 'red', bodyGroup, [0, 0, 0]],
+  ['12_abs_gold.stl', 'gold', bodyGroup, [0, 0, 0]],
+  ['18_reactor_glow.stl', 'reactor', bodyGroup, [0, 0, 0]],
+  ['06_rear_mag_cover.stl', 'red', bodyGroup, [0, 0, 0]],
+  ['_pcb.stl', 'pcb', bodyGroup, [0, 0, 0]],
+  ['_batt.stl', 'batt', bodyGroup, [0, 0, 0]],
 
-manifest.forEach(([file, matKey, exp]) => {
+  ['16_leg_core_L.stl', 'gunmetal', hipLPivot, [22, 0, -96]],
+  ['03_shin_L.stl', 'red', hipLPivot, [22, 0, -96]],
+  ['10_thigh_gold_L.stl', 'gold', hipLPivot, [22, 0, -96]],
+  ['01_foot_L.stl', 'red', ankleLPivot, [22, 0, -22]],
+
+  ['17_leg_core_R.stl', 'gunmetal', hipRPivot, [-22, 0, -96]],
+  ['04_shin_R.stl', 'red', hipRPivot, [-22, 0, -96]],
+  ['11_thigh_gold_R.stl', 'gold', hipRPivot, [-22, 0, -96]],
+  ['02_foot_R.stl', 'red', ankleRPivot, [-22, 0, -22]],
+
+  ['07_arm_red_L.stl', 'red', shLPivot, [48, 0, -164]],
+  ['13_bicep_gold_L.stl', 'gold', shLPivot, [48, 0, -164]],
+  ['20_repulsor_L.stl', 'repL', shLPivot, [48, 0, -164]],
+
+  ['08_arm_red_R.stl', 'red', shRPivot, [-48, 0, -164]],
+  ['14_bicep_gold_R.stl', 'gold', shRPivot, [-48, 0, -164]],
+  ['21_repulsor_R.stl', 'repR', shRPivot, [-48, 0, -164]],
+
+  ['09_helmet_red.stl', 'red', neckPivot, [0, 0, -178]],
+  ['19_eyes_glow.stl', 'eyes', neckPivot, [0, 0, -178]],
+  ['15_faceplate_gold.stl', 'gold', maskPivot, [0, -20, -212]],
+];
+
+parts.forEach(([file, matKey, parent, off]) => {
   loader.load(`models/${file}`, (geo) => {
     geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, MATS[matKey]);
-    mesh.userData.exp = new THREE.Vector3(...exp);
-    if (file === '15_faceplate_gold.stl') {
-      geo.translate(0, -20, -212);
-      maskPivot.add(mesh);
-    } else {
-      root.add(mesh);
-    }
-    loaded[file] = mesh;
-    count++;
-    if (count === manifest.length) {
+    geo.translate(off[0], off[1], off[2]);
+    const m = new THREE.Mesh(geo, MATS[matKey]);
+    parent.add(m);
+    if (file === '06_rear_mag_cover.stl') rearCoverMesh = m;
+    loadedCount++;
+    if (loadedCount === parts.length) {
       const el = document.getElementById('loading');
       el.style.opacity = '0';
       setTimeout(() => el.remove(), 400);
@@ -181,17 +184,29 @@ manifest.forEach(([file, matKey, exp]) => {
   });
 });
 
-let coverOpen = false, maskOpen = false, exploded = false;
-let coverT = 0, maskT = 0, expT = 0;
+let mode = 'repulsor';
+let coverOpen = false, coverT = 0;
 let camGoal = null;
+const modeBtns = { repulsor: 'm-repulsor', walk: 'm-walk', dual: 'm-dual', idle: 'm-idle' };
+const modeNames = {
+  repulsor: '当前动作：招牌掌心炮瞄准（右手平举+转头+充能）',
+  walk: '当前动作：4DOF 双足平滑步态（踝侧倾+髋迈步+摆臂）',
+  dual: '当前动作：双掌齐发 + 电动面罩 60° 掀开',
+  idle: '当前动作：立正待机 + 方舟反应堆冰蓝呼吸'
+};
 
-function setCam(x, y, z) { camGoal = new THREE.Vector3(x, y, z); }
-document.getElementById('btn-front').onclick = () => { coverOpen = false; setCam(165, 165, 290); };
-document.getElementById('btn-rear').onclick = () => { coverOpen = true; setCam(-140, 165, -280); };
-document.getElementById('btn-side').onclick = () => { setCam(320, 130, 30); };
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-label').textContent = modeNames[m];
+  Object.entries(modeBtns).forEach(([k, id]) => document.getElementById(id).classList.toggle('active', k === m));
+}
+document.getElementById('m-repulsor').onclick = () => setMode('repulsor');
+document.getElementById('m-walk').onclick = () => setMode('walk');
+document.getElementById('m-dual').onclick = () => setMode('dual');
+document.getElementById('m-idle').onclick = () => setMode('idle');
 document.getElementById('btn-cover').onclick = (e) => { coverOpen = !coverOpen; e.target.classList.toggle('active', coverOpen); };
-document.getElementById('btn-mask').onclick = (e) => { maskOpen = !maskOpen; e.target.classList.toggle('active', maskOpen); };
-document.getElementById('btn-explode').onclick = (e) => { exploded = !exploded; e.target.classList.toggle('active', exploded); };
+document.getElementById('btn-rear').onclick = () => { coverOpen = true; camGoal = new THREE.Vector3(-150, 165, -280); };
+document.getElementById('btn-front').onclick = () => { coverOpen = false; camGoal = new THREE.Vector3(165, 165, 295); };
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -199,21 +214,81 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
-  coverT += ((coverOpen ? 1 : 0) - coverT) * 0.1;
-  maskT += ((maskOpen ? 1 : 0) - maskT) * 0.1;
-  expT += ((exploded ? 1 : 0) - expT) * 0.08;
+  const t = clock.getElapsedTime();
 
-  if (loaded['06_rear_mag_cover.stl']) {
-    loaded['06_rear_mag_cover.stl'].position.set(0, -45 * coverT, 0);
+  // Target joint angles (radians)
+  let hipL = 0, hipR = 0, ankL = 0, ankR = 0;
+  let shLPitch = 0, shRPitch = 0, shLOut = 0, shROut = 0;
+  let headYaw = 0, maskLift = 0, bodyRoll = 0, bodyZ = 0;
+  let reactorGlow = 1.6 + 0.6 * Math.sin(t * 2.5);
+  let eyesGlow = 2.2, repLGlow = 0.2, repRGlow = 0.2;
+
+  if (mode === 'idle') {
+    shLOut = -0.08 - 0.03 * Math.sin(t * 2.0);
+    shROut = 0.08 + 0.03 * Math.sin(t * 2.0);
+    headYaw = 0.15 * Math.sin(t * 0.9);
+  } else if (mode === 'walk') {
+    const w = t * 3.2;
+    const s = Math.sin(w);
+    const c = Math.cos(w);
+    bodyRoll = 0.16 * s;
+    ankL = -0.16 * s;
+    ankR = -0.16 * s;
+    hipL = 0.38 * c;
+    hipR = -0.38 * c;
+    shLPitch = -0.32 * c;
+    shRPitch = 0.32 * c;
+    shLOut = -0.12;
+    shROut = 0.12;
+    bodyZ = Math.abs(s) * 4.0;
+  } else if (mode === 'repulsor') {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 6.0);
+    shRPitch = 1.48 + 0.05 * Math.sin(t * 2.0); // Right arm raised ~85°
+    shROut = 0.18;
+    shLPitch = -0.18;
+    shLOut = -0.22;
+    headYaw = -0.28 + 0.08 * Math.sin(t * 1.4);
+    repRGlow = 1.5 + 2.5 * pulse;
+    reactorGlow = 2.0 + 1.5 * pulse;
+  } else if (mode === 'dual') {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 8.0);
+    shLPitch = 1.45;
+    shRPitch = 1.45;
+    shLOut = -0.28;
+    shROut = 0.28;
+    maskLift = 1.05; // +60° motorized faceplate open!
+    eyesGlow = 0.05; // Eyes turn off when faceplate lifts (per DESIGN_PLAN.md)
+    repLGlow = 1.8 + 2.4 * pulse;
+    repRGlow = 1.8 + 2.4 * pulse;
+    reactorGlow = 2.5 + 1.5 * pulse;
   }
-  maskPivot.rotation.x = 1.05 * maskT; // +60 deg upward lift!
 
-  Object.entries(loaded).forEach(([file, m]) => {
-    if (file === '06_rear_mag_cover.stl' || file === '15_faceplate_gold.stl') return;
-    m.position.copy(m.userData.exp).multiplyScalar(expT);
-  });
+  // Smooth interpolation (no hard snaps!)
+  const k = 0.12;
+  hipLPivot.rotation.x += (hipL - hipLPivot.rotation.x) * k;
+  hipRPivot.rotation.x += (hipR - hipRPivot.rotation.x) * k;
+  ankleLPivot.rotation.y += (ankL - ankleLPivot.rotation.y) * k;
+  ankleRPivot.rotation.y += (ankR - ankleRPivot.rotation.y) * k;
+  shLPivot.rotation.x += (shLPitch - shLPivot.rotation.x) * k;
+  shRPivot.rotation.x += (shRPitch - shRPivot.rotation.x) * k;
+  shLPivot.rotation.y += (shLOut - shLPivot.rotation.y) * k;
+  shRPivot.rotation.y += (shROut - shRPivot.rotation.y) * k;
+  neckPivot.rotation.z += (headYaw - neckPivot.rotation.z) * k;
+  maskPivot.rotation.x += (maskLift - maskPivot.rotation.x) * k;
+  bodyGroup.rotation.y += (bodyRoll - bodyGroup.rotation.y) * k;
+  bodyGroup.position.z += (bodyZ - bodyGroup.position.z) * k;
+
+  MATS.reactor.emissiveIntensity = reactorGlow;
+  MATS.eyes.emissiveIntensity = eyesGlow;
+  MATS.repL.emissiveIntensity = repLGlow;
+  MATS.repR.emissiveIntensity = repRGlow;
+  reactorLight.intensity = 2.0 + reactorGlow * 1.2;
+
+  coverT += ((coverOpen ? 1 : 0) - coverT) * 0.1;
+  if (rearCoverMesh) rearCoverMesh.position.set(0, -45 * coverT, 0);
 
   if (camGoal) {
     camera.position.lerp(camGoal, 0.08);
