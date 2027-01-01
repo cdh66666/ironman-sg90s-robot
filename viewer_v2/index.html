@@ -3,20 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>钢铁侠 10-DOF SG90S · Three.js 实时运动演示台</title>
+<title>钢铁侠 10-DOF SG90S · Mark 85 概念图级 PBR 实时演示 (V5)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: radial-gradient(circle at 50% 35%, #1c2432 0%, #0b0e14 80%); color: #eef2f7; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; overflow: hidden; height: 100vh; }
+  body { background: radial-gradient(circle at 50% 30%, #242933 0%, #0d1016 78%); color: #eef2f7; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; overflow: hidden; height: 100vh; }
   #canvas-wrap { width: 100vw; height: 100vh; position: relative; }
-  .hud-top { position: absolute; top: 14px; left: 14px; background: rgba(12,16,24,0.82); backdrop-filter: blur(12px); border: 1px solid rgba(92,225,255,0.32); border-radius: 12px; padding: 12px 16px; max-width: 340px; }
-  .hud-top h1 { font-size: 15px; font-weight: 700; color: #fff; }
-  .hud-top .sub { font-size: 12px; color: #7dd3fc; margin-top: 3px; }
-  .mode-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.18); border: 1px solid #38bdf8; color: #e0f2fe; font-size: 12px; font-weight: 600; }
-  .hud-ctrl { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; background: rgba(12,16,24,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 10px 14px; max-width: 96vw; justify-content: center; }
-  button { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 7px 13px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-  button:hover { background: rgba(92,225,255,0.22); border-color: #38bdf8; }
-  button.active { background: linear-gradient(135deg, #b91c1c, #dc2626); border-color: #fbbf24; color: #fff; font-weight: 600; }
-  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #7dd3fc; background: rgba(11,14,20,0.88); z-index: 20; transition: opacity 0.4s; }
+  .hud-top { position: absolute; top: 14px; left: 14px; background: rgba(14,18,26,0.82); backdrop-filter: blur(14px); border: 1px solid rgba(125,211,252,0.32); border-radius: 12px; padding: 12px 16px; max-width: 350px; }
+  .hud-top h1 { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+  .hud-top .sub { font-size: 12px; color: #93c5fd; margin-top: 3px; }
+  .mode-badge { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.65); color: #e0f2fe; font-size: 12px; font-weight: 600; }
+  .hud-ctrl { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; background: rgba(14,18,26,0.86); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 14px; max-width: 96vw; justify-content: center; }
+  button { background: rgba(255,255,255,0.08); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 7px 13px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  button:hover { background: rgba(56,189,248,0.22); border-color: #38bdf8; }
+  button.active { background: linear-gradient(135deg, #991b1b, #dc2626); border-color: #fbbf24; color: #fff; font-weight: 600; }
 </style>
 <script type="importmap">
 {
@@ -28,13 +27,12 @@
 </script>
 </head>
 <body>
-<div id="loading">正在加载 10-DOF 可动钢铁侠 Three.js 演示台...</div>
 <div id="canvas-wrap"></div>
 
 <div class="hud-top">
-  <h1>钢铁侠 10-DOF SG90S · 实时运动演示</h1>
-  <div class="sub">左键旋转 · 滚轮缩放 · 10 路关节实时联动</div>
-  <div class="mode-badge" id="mode-label">当前动作：招牌掌心炮瞄准</div>
+  <h1>钢铁侠 10-DOF SG90S · Mark 85 V5</h1>
+  <div class="sub">1:1 复刻概念图曲面装甲 · 机械外露关节 · 五指掌心炮 · 背部 ESP32 仓</div>
+  <div class="mode-badge" id="mode-label">当前动作：概念图招牌掌心炮瞄准</div>
 </div>
 
 <div class="hud-ctrl">
@@ -43,14 +41,13 @@
   <button id="m-dual">双掌齐发+掀面罩</button>
   <button id="m-idle">待机呼吸</button>
   <button id="btn-cover">开/合背部磁吸仓</button>
-  <button id="btn-rear">切背部视角</button>
-  <button id="btn-front">切正面视角</button>
+  <button id="btn-rear">背部电子仓视角</button>
+  <button id="btn-front">正面英雄视角</button>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -59,178 +56,457 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 const wrap = document.getElementById('canvas-wrap');
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 1, 2000);
-camera.position.set(165, 165, 295);
+const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 1, 2000);
+camera.position.set(145, 155, 295);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 wrap.appendChild(renderer.domElement);
 
-// Studio reflection environment makes the metallic red and gold surfaces read clearly.
+// Studio PMREM Environment for true satin-metallic reflections!
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.62, 0.55, 0.72);
-composer.addPass(bloom);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.48, 0.35, 0.82);
+composer.addPass(bloomPass);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.target.set(0, 112, 0);
+controls.target.set(0, 114, 0);
 
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
-const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.5);
-keyLight.position.set(180, 260, 220);
+// Warm Desktop Studio Lighting (matching ironman_hero_concept.jpg)
+const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.2);
+keyLight.position.set(160, 280, 220);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.left = -180;
-keyLight.shadow.camera.right = 180;
+keyLight.shadow.camera.near = 50;
+keyLight.shadow.camera.far = 700;
+keyLight.shadow.camera.left = -160;
+keyLight.shadow.camera.right = 160;
 keyLight.shadow.camera.top = 260;
-keyLight.shadow.camera.bottom = -20;
+keyLight.shadow.camera.bottom = -40;
+keyLight.shadow.bias = -0.0005;
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.6);
-rimLight.position.set(-200, 180, -180);
+
+const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.2);
+rimLight.position.set(-190, 200, -180);
 scene.add(rimLight);
-const fillLight = new THREE.DirectionalLight(0xfde68a, 0.9);
-fillLight.position.set(-140, 80, 180);
+
+const fillLight = new THREE.DirectionalLight(0xfde68a, 0.65);
+fillLight.position.set(-150, 90, 160);
 scene.add(fillLight);
 
-const reactorLight = new THREE.PointLight(0x38bdf8, 4.0, 110);
-reactorLight.position.set(0, 152, 34);
-scene.add(reactorLight);
-
-function makeMicroRoughnessMap() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d'); const img = ctx.createImageData(128, 128);
+// Procedural fine satin-matte 3D-printed/anodized micro-grain bump map
+function makeMicroGrainTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(256, 256);
   for (let i = 0; i < img.data.length; i += 4) {
-    const v = 112 + Math.floor(Math.random() * 70);
-    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+    const v = 122 + Math.floor(Math.random() * 14);
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(5, 5);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
   return tex;
 }
-const microRoughness = makeMicroRoughnessMap();
+const grainTex = makeMicroGrainTexture();
 
-const floor = new THREE.Mesh(
-  new THREE.CylinderGeometry(105, 110, 4, 64),
-  new THREE.MeshStandardMaterial({ color: 0x151a24, metalness: 0.6, roughness: 0.35 })
-);
-floor.position.y = -2;
-floor.receiveShadow = true;
-scene.add(floor);
-const ring = new THREE.Mesh(
-  new THREE.RingGeometry(88, 91, 64),
-  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
-);
-ring.rotation.x = -Math.PI / 2;
-ring.position.y = 0.2;
-scene.add(ring);
-
-const MATS = {
-  red: new THREE.MeshPhysicalMaterial({ color: 0xa8131a, metalness: 0.86, roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.10, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.025 }),
-  gold: new THREE.MeshPhysicalMaterial({ color: 0xdba93a, metalness: 0.92, roughness: 0.16, clearcoat: 0.8, clearcoatRoughness: 0.10, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.018 }),
-  gunmetal: new THREE.MeshPhysicalMaterial({ color: 0x3a414d, metalness: 0.84, roughness: 0.29, clearcoat: 0.45, roughnessMap: microRoughness, bumpMap: microRoughness, bumpScale: 0.03 }),
-  reactor: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
-  eyes: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.2, roughness: 0.1 }),
-  repL: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 0.5, roughness: 0.1 }),
-  repR: new THREE.MeshStandardMaterial({ color: 0x99f6ff, emissive: 0x00e5ff, emissiveIntensity: 2.5, roughness: 0.1 }),
-  pcb: new THREE.MeshStandardMaterial({ color: 0x156b3e, metalness: 0.3, roughness: 0.5 }),
+// Concept-matched Satin-Metallic Materials (Crimson Red, Champagne Gold, Gunmetal, Blue SG90S, Cyan Glow)
+const MAT = {
+  red: new THREE.MeshPhysicalMaterial({
+    color: 0xa41b22, metalness: 0.68, roughness: 0.30, clearcoat: 0.72, clearcoatRoughness: 0.22,
+    bumpMap: grainTex, bumpScale: 0.12
+  }),
+  darkRed: new THREE.MeshPhysicalMaterial({
+    color: 0x7a1218, metalness: 0.72, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.28,
+    bumpMap: grainTex, bumpScale: 0.10
+  }),
+  gold: new THREE.MeshPhysicalMaterial({
+    color: 0xd9ad4e, metalness: 0.86, roughness: 0.24, clearcoat: 0.55, clearcoatRoughness: 0.20,
+    bumpMap: grainTex, bumpScale: 0.08
+  }),
+  gunmetal: new THREE.MeshStandardMaterial({
+    color: 0x2e343e, metalness: 0.82, roughness: 0.36
+  }),
+  steel: new THREE.MeshStandardMaterial({
+    color: 0x8b95a5, metalness: 0.92, roughness: 0.22
+  }),
+  servoBlue: new THREE.MeshPhysicalMaterial({
+    color: 0x1d5fd6, metalness: 0.1, roughness: 0.25, transmission: 0.45, transparent: true, opacity: 0.85
+  }),
+  pcb: new THREE.MeshStandardMaterial({ color: 0x14241c, metalness: 0.25, roughness: 0.48 }),
   batt: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 }),
+  wire: new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45 }),
+  reactor: new THREE.MeshStandardMaterial({ color: 0xe0faff, emissive: 0x38e8ff, emissiveIntensity: 2.8, roughness: 0.08 }),
+  eyes: new THREE.MeshStandardMaterial({ color: 0xf0fdff, emissive: 0x67e8f9, emissiveIntensity: 2.6, roughness: 0.08 }),
+  repL: new THREE.MeshStandardMaterial({ color: 0xe0faff, emissive: 0x38e8ff, emissiveIntensity: 0.4, roughness: 0.1 }),
+  repR: new THREE.MeshStandardMaterial({ color: 0xe0faff, emissive: 0x38e8ff, emissiveIntensity: 3.0, roughness: 0.1 }),
 };
 
-// Hierarchical 10-DOF Rig (CAD coords: X=right, Y=front, Z=up; root rotated -90° X)
-const root = new THREE.Group();
-root.rotation.x = -Math.PI / 2;
-scene.add(root);
+// Dark workbench studio floor
+const floor = new THREE.Mesh(
+  new THREE.CylinderGeometry(125, 130, 5, 64),
+  new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.25, roughness: 0.62 })
+);
+floor.position.y = -2.5;
+floor.receiveShadow = true;
+scene.add(floor);
 
+function addShadow(obj) {
+  obj.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+  return obj;
+}
+
+// Helper: Sculpted mechanical joint ring (gunmetal + steel bolt + recessed gear detail)
+function makeJointHub(radius, width, axis = 'x') {
+  const g = new THREE.Group();
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 28), MAT.gunmetal);
+  const rim1 = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.85, radius * 0.12, 12, 28), MAT.steel);
+  const rim2 = rim1.clone();
+  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.35, radius * 0.35, width + 1.2, 16), MAT.steel);
+  if (axis === 'x') {
+    cyl.rotation.z = Math.PI / 2; bolt.rotation.z = Math.PI / 2;
+    rim1.rotation.y = Math.PI / 2; rim1.position.x = width / 2;
+    rim2.rotation.y = Math.PI / 2; rim2.position.x = -width / 2;
+  } else if (axis === 'z') {
+    cyl.rotation.x = Math.PI / 2; bolt.rotation.x = Math.PI / 2;
+    rim1.position.z = width / 2; rim2.position.z = -width / 2;
+  }
+  g.add(cyl, rim1, rim2, bolt);
+  return g;
+}
+
+// === HIERARCHICAL 10-DOF RIG (Y-up, Z-front, 220 mm scale) ===
 const bodyGroup = new THREE.Group();
-root.add(bodyGroup);
+scene.add(bodyGroup);
 
-// Joint Pivots in CAD coordinates
-const hipLPivot = new THREE.Group(); hipLPivot.position.set(-22, 0, 96); bodyGroup.add(hipLPivot);
-const hipRPivot = new THREE.Group(); hipRPivot.position.set(22, 0, 96); bodyGroup.add(hipRPivot);
+// 1. TORSO & PELVIS (Y = 88 .. 178)
+const torsoGroup = new THREE.Group();
+bodyGroup.add(torsoGroup);
 
-const ankleLPivot = new THREE.Group(); ankleLPivot.position.set(0, 0, -74); hipLPivot.add(ankleLPivot);
-const ankleRPivot = new THREE.Group(); ankleRPivot.position.set(0, 0, -74); hipRPivot.add(ankleRPivot);
+// V-tapered sculpted chest core
+const chestGeo = new THREE.CylinderGeometry(36, 26, 44, 32, 8);
+chestGeo.scale(1.08, 1.0, 0.68);
+const chest = new THREE.Mesh(chestGeo, MAT.red);
+chest.position.set(0, 152, 0);
+torsoGroup.add(chest);
 
-const shLPivot = new THREE.Group(); shLPivot.position.set(-48, 0, 164); bodyGroup.add(shLPivot);
-const shRPivot = new THREE.Group(); shRPivot.position.set(48, 0, 164); bodyGroup.add(shRPivot);
-
-const neckPivot = new THREE.Group(); neckPivot.position.set(0, 0, 178); bodyGroup.add(neckPivot);
-const maskPivot = new THREE.Group(); maskPivot.position.set(0, 20, 34); neckPivot.add(maskPivot);
-
-const loader = new STLLoader();
-let rearCoverMesh = null;
-let loadedCount = 0;
-
-// [file, matKey, parentGroup, offsetToLocal]
-const parts = [
-  ['05_torso_red.stl', 'red', bodyGroup, [0, 0, 0]],
-  ['12_abs_gold.stl', 'gold', bodyGroup, [0, 0, 0]],
-  ['18_reactor_glow.stl', 'reactor', bodyGroup, [0, 0, 0]],
-  ['06_rear_mag_cover.stl', 'red', bodyGroup, [0, 0, 0]],
-  ['_pcb.stl', 'pcb', bodyGroup, [0, 0, 0]],
-  ['_batt.stl', 'batt', bodyGroup, [0, 0, 0]],
-
-  ['16_leg_core_L.stl', 'gunmetal', hipLPivot, [22, 0, -96]],
-  ['03_shin_L.stl', 'red', hipLPivot, [22, 0, -96]],
-  ['10_thigh_gold_L.stl', 'gold', hipLPivot, [22, 0, -96]],
-  ['01_foot_L.stl', 'red', ankleLPivot, [22, 0, -22]],
-
-  ['17_leg_core_R.stl', 'gunmetal', hipRPivot, [-22, 0, -96]],
-  ['04_shin_R.stl', 'red', hipRPivot, [-22, 0, -96]],
-  ['11_thigh_gold_R.stl', 'gold', hipRPivot, [-22, 0, -96]],
-  ['02_foot_R.stl', 'red', ankleRPivot, [-22, 0, -22]],
-
-  ['07_arm_red_L.stl', 'red', shLPivot, [48, 0, -164]],
-  ['13_bicep_gold_L.stl', 'gold', shLPivot, [48, 0, -164]],
-  ['20_repulsor_L.stl', 'repL', shLPivot, [48, 0, -164]],
-
-  ['08_arm_red_R.stl', 'red', shRPivot, [-48, 0, -164]],
-  ['14_bicep_gold_R.stl', 'gold', shRPivot, [-48, 0, -164]],
-  ['21_repulsor_R.stl', 'repR', shRPivot, [-48, 0, -164]],
-
-  ['09_helmet_red.stl', 'red', neckPivot, [0, 0, -178]],
-  ['19_eyes_glow.stl', 'eyes', neckPivot, [0, 0, -178]],
-  ['15_faceplate_gold.stl', 'gold', maskPivot, [0, -20, -212]],
-];
-
-parts.forEach(([file, matKey, parent, off]) => {
-  loader.load(`models/${file}`, (geo) => {
-    geo.computeVertexNormals();
-    geo.translate(off[0], off[1], off[2]);
-    const m = new THREE.Mesh(geo, MATS[matKey]);
-    parent.add(m);
-    if (file === '06_rear_mag_cover.stl') rearCoverMesh = m;
-    m.castShadow = true;
-    m.receiveShadow = true;
-    loadedCount++;
-    if (loadedCount === parts.length) {
-      const el = document.getElementById('loading');
-      el.style.opacity = '0';
-      setTimeout(() => el.remove(), 400);
-    }
-  });
+// Layered angled pectoral armor plates (Left & Right)
+[-1, 1].forEach(s => {
+  const pec = new THREE.Mesh(new THREE.BoxGeometry(26, 22, 11), MAT.red);
+  pec.position.set(s * 17.5, 154, 17.5);
+  pec.rotation.set(-0.18, s * -0.26, s * -0.10);
+  torsoGroup.add(pec);
+  // Collarbone dark-red bevel
+  const trap = new THREE.Mesh(new THREE.BoxGeometry(22, 8, 16), MAT.darkRed);
+  trap.position.set(s * 16, 172, 4);
+  trap.rotation.set(0.25, 0, s * -0.32);
+  torsoGroup.add(trap);
 });
 
+// Glowing Circular Arc Reactor (with radial turbine segments!)
+const reactorGroup = new THREE.Group();
+reactorGroup.position.set(0, 153, 24.5);
+const rBezel = new THREE.Mesh(new THREE.TorusGeometry(9.6, 1.8, 16, 36), MAT.gunmetal);
+const rSteel = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.7, 12, 36), MAT.steel);
+const rCore = new THREE.Mesh(new THREE.CircleGeometry(7.8, 32), MAT.reactor);
+rCore.position.z = -0.3;
+reactorGroup.add(rBezel, rSteel, rCore);
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2;
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 1.2), MAT.gunmetal);
+  fin.position.set(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 0.3);
+  fin.rotation.z = a + Math.PI / 2;
+  reactorGroup.add(fin);
+}
+torsoGroup.add(reactorGroup);
+const reactorLight = new THREE.PointLight(0x38e8ff, 3.5, 100);
+reactorLight.position.set(0, 153, 35);
+torsoGroup.add(reactorLight);
+
+// 3-Tier Curved Segmented Ab Plates (Y = 115 .. 136)
+for (let i = 0; i < 3; i++) {
+  const ab = new THREE.Mesh(new THREE.CylinderGeometry(27 - i * 1.4, 25.5 - i * 1.4, 6.2, 24, 1, false, -1.1, 2.2), MAT.red);
+  ab.scale.set(1.0, 1.0, 0.72);
+  ab.position.set(0, 132 - i * 7.2, 2.5);
+  torsoGroup.add(ab);
+  const seam = new THREE.Mesh(new THREE.CylinderGeometry(26.5 - i * 1.4, 26.5 - i * 1.4, 1.2, 24, 1, false, -1.0, 2.0), MAT.gunmetal);
+  seam.scale.set(1.0, 1.0, 0.71);
+  seam.position.set(0, 128.5 - i * 7.2, 2.3);
+  torsoGroup.add(seam);
+}
+
+// Sculpted Pelvis / Codpiece (Y = 90 .. 114)
+const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(26, 15, 22, 24), MAT.red);
+pelvis.scale.set(1.05, 1.0, 0.75);
+pelvis.position.set(0, 102, 0);
+torsoGroup.add(pelvis);
+
+// === REAR OPEN ELECTRONICS BAY (matching ironman_rear_electronics.jpg) ===
+const bayFrame = new THREE.Mesh(new THREE.BoxGeometry(56, 56, 14), MAT.gunmetal);
+bayFrame.position.set(0, 144, -18);
+torsoGroup.add(bayFrame);
+
+// ESP32-WROOM-32D Smart-Pet V0.1 PCB (upper bay)
+const pcbBoard = new THREE.Mesh(new THREE.BoxGeometry(46, 26, 2.2), MAT.pcb);
+pcbBoard.position.set(0, 156, -24.5);
+const espShield = new THREE.Mesh(new THREE.BoxGeometry(16, 18, 2.8), MAT.steel);
+espShield.position.set(-10, 156, -26.2);
+const typeC = new THREE.Mesh(new THREE.BoxGeometry(6, 9, 3.2), MAT.steel);
+typeC.position.set(22, 156, -26.0);
+// 10x 3P Servo header pins along top & bottom of PCB
+for (let i = 0; i < 10; i++) {
+  const pin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.5, 3.5), MAT.gold);
+  pin.position.set(-18 + i * 4.0, 167, -26.2);
+  torsoGroup.add(pin);
+}
+torsoGroup.add(pcbBoard, espShield, typeC);
+
+// 2S 650mAh LiPo Battery (lower bay, low CG)
+const battPack = new THREE.Mesh(new THREE.BoxGeometry(44, 17, 10), MAT.batt);
+battPack.position.set(0, 128, -23.5);
+const battLabel = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 10.4), MAT.gold);
+battLabel.position.set(-10, 128, -23.5);
+torsoGroup.add(battPack, battLabel);
+
+// Orange/Red Servo Wiring Harnesses curling from PCB to joints
+[-1, 1].forEach(s => {
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(s * 14, 154, -25),
+    new THREE.Vector3(s * 24, 146, -24),
+    new THREE.Vector3(s * 21, 132, -23),
+  ]);
+  const wireMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 1.3, 8, false), MAT.wire);
+  torsoGroup.add(wireMesh);
+});
+
+// Sculpted Magnetic Quick-Release Back Cover (Red + Gold thrusters)
+const rearCoverGroup = new THREE.Group();
+const coverPlate = new THREE.Mesh(new THREE.BoxGeometry(58, 56, 5), MAT.red);
+coverPlate.position.set(0, 144, -28.5);
+[-1, 1].forEach(s => {
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(18, 22, 4), MAT.gold);
+  flap.position.set(s * 15, 130, -30.5);
+  flap.rotation.y = s * 0.15;
+  rearCoverGroup.add(flap);
+});
+rearCoverGroup.add(coverPlate);
+torsoGroup.add(rearCoverGroup);
+
+// 2. NECK & SCULPTED MARK 85 HELMET + MOTORIZED GOLD FACEPLATE (Y = 178 .. 220)
+const neckPivot = new THREE.Group();
+neckPivot.position.set(0, 176, 1);
+bodyGroup.add(neckPivot);
+
+const neckCol = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 13.5, 12, 24), MAT.gunmetal);
+neckCol.position.set(0, 4, 0);
+neckPivot.add(neckCol);
+
+// Smooth ovoid helmet dome
+const domeGeo = new THREE.SphereGeometry(22.5, 36, 28);
+domeGeo.scale(0.90, 1.12, 1.04);
+const dome = new THREE.Mesh(domeGeo, MAT.red);
+dome.position.set(0, 23, 0);
+neckPivot.add(dome);
+
+// Ear disc pods
+[-1, 1].forEach(s => {
+  const ear = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.2, 3.5, 24), MAT.darkRed);
+  ear.rotation.z = Math.PI / 2;
+  ear.position.set(s * 20.0, 21, -1);
+  const earRing = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.7, 10, 24), MAT.gold);
+  earRing.rotation.y = Math.PI / 2;
+  earRing.position.set(s * 21.8, 21, -1);
+  neckPivot.add(ear, earRing);
+});
+
+// Motorized Gold Faceplate (hinged at forehead Y=37, Z=19 -> lifts +60°)
+const maskPivot = new THREE.Group();
+maskPivot.position.set(0, 38, 19);
+neckPivot.add(maskPivot);
+
+const faceGeo = new THREE.SphereGeometry(21.2, 32, 24, -0.68, 1.36, 0.55, 1.48);
+faceGeo.scale(0.91, 1.12, 1.06);
+const faceplate = new THREE.Mesh(faceGeo, MAT.gold);
+faceplate.position.set(0, -15, -19);
+maskPivot.add(faceplate);
+
+// Forehead red V-notch crest
+const browNotch = new THREE.Mesh(new THREE.BoxGeometry(8, 7, 4), MAT.red);
+browNotch.position.set(0, -2.5, 1.8);
+browNotch.rotation.x = -0.35;
+maskPivot.add(browNotch);
+
+// Chin mouth slit & jawline accent
+const chinBar = new THREE.Mesh(new THREE.BoxGeometry(11, 2.0, 3.0), MAT.gunmetal);
+chinBar.position.set(0, -31.5, 1.2);
+maskPivot.add(chinBar);
+
+// Glowing Cyan-White Eyes (mounted inside helmet, turn off when faceplate opens!)
+[-1, 1].forEach(s => {
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.2, 2.5), MAT.eyes);
+  eye.position.set(s * 6.8, 22.5, 21.8);
+  eye.rotation.set(0, s * 0.25, s * 0.10);
+  neckPivot.add(eye);
+});
+
+// 3. ARMS: Curved Pauldron + Gold Bicep + Gunmetal Elbow + Tapered Red Gauntlet + 5-Finger Open Repulsor Hand
+function buildArm(side) {
+  const shPivot = new THREE.Group();
+  shPivot.position.set(side * 42, 162, 0);
+  bodyGroup.add(shPivot);
+
+  // Exposed shoulder mechanical hub
+  shPivot.add(makeJointHub(9.5, 10, 'x'));
+
+  // Curved domed shoulder pauldron
+  const pauldronGeo = new THREE.SphereGeometry(16.5, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.58);
+  pauldronGeo.scale(0.95, 1.0, 1.15);
+  const pauldron = new THREE.Mesh(pauldronGeo, MAT.red);
+  pauldron.position.set(side * 8, 4, 0);
+  pauldron.rotation.z = side * -0.38;
+  shPivot.add(pauldron);
+
+  // Gold sculpted bicep cylinder + dark band
+  const bicep = new THREE.Mesh(new THREE.CylinderGeometry(9.8, 8.8, 24, 24), MAT.gold);
+  bicep.position.set(side * 9, -15, 0);
+  shPivot.add(bicep);
+
+  // Exposed gunmetal elbow joint
+  const elbow = makeJointHub(7.5, 13, 'x');
+  elbow.position.set(side * 9, -30, 0);
+  shPivot.add(elbow);
+
+  // Tapered Red Forearm Gauntlet (slightly angled forward like hero concept)
+  const forearmGroup = new THREE.Group();
+  forearmGroup.position.set(side * 9, -30, 0);
+  forearmGroup.rotation.x = -0.38; // natural heroic elbow bend!
+  shPivot.add(forearmGroup);
+
+  const gauntlet = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 7.6, 30, 24), MAT.red);
+  gauntlet.position.set(0, -17, 0);
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(8.0, 1.2, 10, 24), MAT.gold);
+  cuff.rotation.x = Math.PI / 2;
+  cuff.position.set(0, -31, 0);
+  forearmGroup.add(gauntlet, cuff);
+
+  // Open 5-Finger Armored Hand + Glowing Repulsor Palm!
+  const handGroup = new THREE.Group();
+  handGroup.position.set(0, -35, 0);
+  forearmGroup.add(handGroup);
+
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(11, 12, 5.5), MAT.red);
+  palm.position.set(0, -5, 0);
+  handGroup.add(palm);
+
+  const repMat = side === 1 ? MAT.repR : MAT.repL;
+  const repRing = new THREE.Mesh(new THREE.TorusGeometry(4.0, 0.8, 12, 24), MAT.steel);
+  repRing.position.set(0, -5, 3.0);
+  const repCore = new THREE.Mesh(new THREE.CircleGeometry(3.6, 24), repMat);
+  repCore.position.set(0, -5, 3.2);
+  handGroup.add(repRing, repCore);
+
+  // 5 Articulated-look Fingers (fanned slightly open like ironman_hero_concept.jpg!)
+  for (let f = 0; f < 4; f++) {
+    const fx = -4.2 + f * 2.8;
+    const fLen = f === 1 || f === 2 ? 9.5 : 8.0;
+    const finger = new THREE.Mesh(new THREE.CapsuleGeometry(1.15, fLen - 2.3, 6, 12), MAT.red);
+    finger.position.set(fx, -13.5, 0.5);
+    finger.rotation.z = (f - 1.5) * 0.14;
+    finger.rotation.x = 0.18;
+    handGroup.add(finger);
+  }
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(1.3, 6.5, 6, 12), MAT.red);
+  thumb.position.set(-side * 6.8, -7.5, 1.8);
+  thumb.rotation.z = side * -0.65;
+  handGroup.add(thumb);
+
+  return shPivot;
+}
+const shLPivot = buildArm(-1);
+const shRPivot = buildArm(1);
+
+// 4. LEGS: Exposed Mechanical Hip + Gold Thigh + Gunmetal Knee + Red Greave + Blue SG90S + Segmented Boot
+function buildLeg(side) {
+  const hipPivot = new THREE.Group();
+  hipPivot.position.set(side * 22, 96, 0);
+  bodyGroup.add(hipPivot);
+
+  // Exposed mechanical hip joint hub
+  hipPivot.add(makeJointHub(9.5, 14, 'x'));
+
+  // Inner gunmetal femur + Gold Sculpted Thigh Armor
+  const femur = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 7.6, 36, 20), MAT.gunmetal);
+  femur.position.set(0, -18, 0);
+  const thighGold = new THREE.Mesh(new THREE.CylinderGeometry(12.8, 10.6, 28, 24), MAT.gold);
+  thighGold.scale.set(0.95, 1.0, 1.12);
+  thighGold.position.set(0, -18, 2.0);
+  const thighSide = new THREE.Mesh(new THREE.BoxGeometry(6, 26, 14), MAT.red);
+  thighSide.position.set(side * 10.5, -18, -1);
+  hipPivot.add(femur, thighGold, thighSide);
+
+  // Exposed Gunmetal Knee Joint + Angled Red Knee Shield
+  const kneeHub = makeJointHub(8.2, 16, 'x');
+  kneeHub.position.set(0, -37, 0);
+  const kneeGuard = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 11.5, 14, 16, 1, false, -0.9, 1.8), MAT.red);
+  kneeGuard.position.set(0, -37, 5.5);
+  hipPivot.add(kneeHub, kneeGuard);
+
+  // Tapered Red Shin Greave + Visible Blue SG90S Servo inside rear calf!
+  const shin = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 9.6, 36, 24), MAT.red);
+  shin.scale.set(0.95, 1.0, 1.15);
+  shin.position.set(0, -56, 1.5);
+  const calfServo = new THREE.Mesh(new THREE.BoxGeometry(11, 20, 12), MAT.servoBlue);
+  calfServo.position.set(0, -58, -6.5);
+  hipPivot.add(shin, calfServo);
+
+  // Ankle Roll Pivot (Y = 22 mm -> -74 from hip)
+  const anklePivot = new THREE.Group();
+  anklePivot.position.set(0, -74, 0);
+  hipPivot.add(anklePivot);
+
+  anklePivot.add(makeJointHub(7.8, 22, 'z'));
+
+  // Segmented Armored Boot (46 x 68 mm wide stance)
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(36, 7, 56), MAT.darkRed);
+  sole.position.set(0, -18.5, 6);
+  const toeCap = new THREE.Mesh(new THREE.CylinderGeometry(15, 18, 12, 20), MAT.red);
+  toeCap.scale.set(1.0, 1.0, 1.45);
+  toeCap.position.set(0, -12, 13);
+  const heelBlock = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 18), MAT.red);
+  heelBlock.position.set(0, -12, -14);
+  anklePivot.add(sole, toeCap, heelBlock);
+
+  return { hipPivot, anklePivot };
+}
+const legL = buildLeg(-1);
+const legR = buildLeg(1);
+
+addShadow(bodyGroup);
+
+// === INTERACTION & 4 REAL-TIME ANIMATION MODES ===
 let mode = 'repulsor';
 let coverOpen = false, coverT = 0;
 let camGoal = null;
 const modeBtns = { repulsor: 'm-repulsor', walk: 'm-walk', dual: 'm-dual', idle: 'm-idle' };
 const modeNames = {
-  repulsor: '当前动作：招牌掌心炮瞄准（右手平举+转头+充能）',
+  repulsor: '当前动作：概念图招牌掌心炮瞄准（抬右手+转头+脉冲发光）',
   walk: '当前动作：4DOF 双足平滑步态（踝侧倾+髋迈步+摆臂）',
-  dual: '当前动作：双掌齐发 + 电动面罩 60° 掀开',
-  idle: '当前动作：立正待机 + 方舟反应堆冰蓝呼吸'
+  dual: '当前动作：双掌齐发 + 电动面罩 60° 掀开（双眼熄灭）',
+  idle: '当前动作：英雄立正待机 + 方舟反应堆冰蓝呼吸'
 };
 
 function setMode(m) {
@@ -243,8 +519,8 @@ document.getElementById('m-walk').onclick = () => setMode('walk');
 document.getElementById('m-dual').onclick = () => setMode('dual');
 document.getElementById('m-idle').onclick = () => setMode('idle');
 document.getElementById('btn-cover').onclick = (e) => { coverOpen = !coverOpen; e.target.classList.toggle('active', coverOpen); };
-document.getElementById('btn-rear').onclick = () => { coverOpen = true; camGoal = new THREE.Vector3(-150, 165, -280); };
-document.getElementById('btn-front').onclick = () => { coverOpen = false; camGoal = new THREE.Vector3(165, 165, 295); };
+document.getElementById('btn-rear').onclick = () => { coverOpen = true; camGoal = new THREE.Vector3(-145, 165, -270); };
+document.getElementById('btn-front').onclick = () => { coverOpen = false; camGoal = new THREE.Vector3(145, 155, 295); };
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -258,76 +534,65 @@ function animate() {
   requestAnimationFrame(animate);
   const t = clock.getElapsedTime();
 
-  // Target joint angles (radians)
   let hipL = 0, hipR = 0, ankL = 0, ankR = 0;
-  let shLPitch = 0, shRPitch = 0, shLOut = 0, shROut = 0;
-  let headYaw = 0, maskLift = 0, bodyRoll = 0, bodyZ = 0;
-  let reactorGlow = 1.6 + 0.6 * Math.sin(t * 2.5);
-  let eyesGlow = 2.2, repLGlow = 0.2, repRGlow = 0.2;
+  let shLP = 0, shRP = 0, shLO = 0.14, shRO = -0.14;
+  let headY = 0, maskLift = 0, bodyRoll = 0, bodyY = 0;
+  let rGlow = 2.0 + 0.7 * Math.sin(t * 2.6);
+  let eGlow = 2.6, repLG = 0.25, repRG = 0.25;
 
   if (mode === 'idle') {
-    shLOut = -0.08 - 0.03 * Math.sin(t * 2.0);
-    shROut = 0.08 + 0.03 * Math.sin(t * 2.0);
-    headYaw = 0.15 * Math.sin(t * 0.9);
+    shLO = 0.14 + 0.03 * Math.sin(t * 2.0);
+    shRO = -0.14 - 0.03 * Math.sin(t * 2.0);
+    headY = 0.18 * Math.sin(t * 0.85);
   } else if (mode === 'walk') {
-    const w = t * 3.2;
-    const s = Math.sin(w);
-    const c = Math.cos(w);
-    bodyRoll = 0.16 * s;
-    ankL = -0.16 * s;
-    ankR = -0.16 * s;
-    hipL = 0.38 * c;
-    hipR = -0.38 * c;
-    shLPitch = -0.32 * c;
-    shRPitch = 0.32 * c;
-    shLOut = -0.12;
-    shROut = 0.12;
-    bodyZ = Math.abs(s) * 4.0;
+    const w = t * 3.1;
+    const s = Math.sin(w), c = Math.cos(w);
+    bodyRoll = 0.14 * s;
+    ankL = -0.14 * s; ankR = -0.14 * s;
+    hipL = 0.36 * c; hipR = -0.36 * c;
+    shLP = -0.30 * c; shRP = 0.30 * c;
+    bodyY = Math.abs(s) * 4.0;
   } else if (mode === 'repulsor') {
     const pulse = 0.5 + 0.5 * Math.sin(t * 6.0);
-    shRPitch = 1.48 + 0.05 * Math.sin(t * 2.0); // Right arm raised ~85°
-    shROut = 0.18;
-    shLPitch = -0.18;
-    shLOut = -0.22;
-    headYaw = -0.28 + 0.08 * Math.sin(t * 1.4);
-    repRGlow = 1.5 + 2.5 * pulse;
-    reactorGlow = 2.0 + 1.5 * pulse;
+    shRP = -1.25 + 0.05 * Math.sin(t * 2.0); // Heroic right repulsor aim!
+    shRO = -0.22;
+    shLP = 0.18;
+    shLO = 0.26;
+    headY = 0.24 + 0.06 * Math.sin(t * 1.2);
+    repRG = 1.8 + 2.6 * pulse;
+    rGlow = 2.4 + 1.4 * pulse;
   } else if (mode === 'dual') {
-    const pulse = 0.5 + 0.5 * Math.sin(t * 8.0);
-    shLPitch = 1.45;
-    shRPitch = 1.45;
-    shLOut = -0.28;
-    shROut = 0.28;
-    maskLift = 1.05; // +60° motorized faceplate open!
-    eyesGlow = 0.05; // Eyes turn off when faceplate lifts (per DESIGN_PLAN.md)
-    repLGlow = 1.8 + 2.4 * pulse;
-    repRGlow = 1.8 + 2.4 * pulse;
-    reactorGlow = 2.5 + 1.5 * pulse;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 7.5);
+    shLP = -1.25; shRP = -1.25;
+    shLO = 0.26; shRO = -0.26;
+    maskLift = -1.05; // +60° upward faceplate lift!
+    eGlow = 0.05;
+    repLG = 2.0 + 2.4 * pulse; repRG = 2.0 + 2.4 * pulse;
+    rGlow = 2.6 + 1.5 * pulse;
   }
 
-  // Smooth interpolation (no hard snaps!)
   const k = 0.12;
-  hipLPivot.rotation.x += (hipL - hipLPivot.rotation.x) * k;
-  hipRPivot.rotation.x += (hipR - hipRPivot.rotation.x) * k;
-  ankleLPivot.rotation.y += (ankL - ankleLPivot.rotation.y) * k;
-  ankleRPivot.rotation.y += (ankR - ankleRPivot.rotation.y) * k;
-  shLPivot.rotation.x += (shLPitch - shLPivot.rotation.x) * k;
-  shRPivot.rotation.x += (shRPitch - shRPivot.rotation.x) * k;
-  shLPivot.rotation.y += (shLOut - shLPivot.rotation.y) * k;
-  shRPivot.rotation.y += (shROut - shRPivot.rotation.y) * k;
-  neckPivot.rotation.z += (headYaw - neckPivot.rotation.z) * k;
+  legL.hipPivot.rotation.x += (hipL - legL.hipPivot.rotation.x) * k;
+  legR.hipPivot.rotation.x += (hipR - legR.hipPivot.rotation.x) * k;
+  legL.anklePivot.rotation.z += (ankL - legL.anklePivot.rotation.z) * k;
+  legR.anklePivot.rotation.z += (ankR - legR.anklePivot.rotation.z) * k;
+  shLPivot.rotation.x += (shLP - shLPivot.rotation.x) * k;
+  shRPivot.rotation.x += (shRP - shRPivot.rotation.x) * k;
+  shLPivot.rotation.z += (shLO - shLPivot.rotation.z) * k;
+  shRPivot.rotation.z += (shRO - shRPivot.rotation.z) * k;
+  neckPivot.rotation.y += (headY - neckPivot.rotation.y) * k;
   maskPivot.rotation.x += (maskLift - maskPivot.rotation.x) * k;
-  bodyGroup.rotation.y += (bodyRoll - bodyGroup.rotation.y) * k;
-  bodyGroup.position.z += (bodyZ - bodyGroup.position.z) * k;
+  bodyGroup.rotation.z += (bodyRoll - bodyGroup.rotation.z) * k;
+  bodyGroup.position.y += (bodyY - bodyGroup.position.y) * k;
 
-  MATS.reactor.emissiveIntensity = reactorGlow;
-  MATS.eyes.emissiveIntensity = eyesGlow;
-  MATS.repL.emissiveIntensity = repLGlow;
-  MATS.repR.emissiveIntensity = repRGlow;
-  reactorLight.intensity = 2.0 + reactorGlow * 1.2;
+  MAT.reactor.emissiveIntensity = rGlow;
+  MAT.eyes.emissiveIntensity = eGlow;
+  MAT.repL.emissiveIntensity = repLG;
+  MAT.repR.emissiveIntensity = repRG;
+  reactorLight.intensity = 2.2 + rGlow * 1.1;
 
-  coverT += ((coverOpen ? 1 : 0) - coverT) * 0.1;
-  if (rearCoverMesh) rearCoverMesh.position.set(0, -45 * coverT, 0);
+  coverT += ((coverOpen ? 1 : 0) - coverT) * 0.10;
+  rearCoverGroup.position.set(0, 0, -42 * coverT);
 
   if (camGoal) {
     camera.position.lerp(camGoal, 0.08);
